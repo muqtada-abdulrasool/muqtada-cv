@@ -44,14 +44,14 @@ export function Void({
     };
   }, [isMobile, speed, textureSize]);
 
-  // Lightweight static PS2-inspired ambient gradient on mobile to avoid per-frame 200vw repaints.
+  // Lightweight static PS2-inspired purple-to-black void on mobile to avoid per-frame 200vw repaints.
   if (isMobile) {
     return (
       <div
         className="fixed inset-0 w-full h-full z-back-max pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse at top, #3b0764 0%, #090314 55%, #000000 100%)",
+            "radial-gradient(ellipse 130% 75% at 50% 0%, #581c87 0%, #2e1065 40%, #090214 78%, #000000 100%)",
         }}
       />
     );
@@ -60,12 +60,12 @@ export function Void({
   return (
     <div className="flex flex-row w-full h-full bg-black fixed inset-0 z-back-max">
       <div
-        className="relative overflow-hidden h-full bg-purple-800 mask-[linear-gradient(to_right,black_35%,transparent_100%)] perspective-midrange"
+        className="relative overflow-hidden h-full bg-gradient-to-r from-[#581c87] via-[#3b0764] to-black mask-[linear-gradient(to_right,black_25%,rgba(0,0,0,0.75)_55%,transparent_100%)] perspective-midrange"
         style={{ minWidth: `${size / 2}%` }}
       >
         <div
           ref={leftDivRef}
-          className="absolute w-[200vw] h-[200vh] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-repeat origin-center"
+          className="absolute w-[200vw] h-[200vh] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-repeat origin-center opacity-65"
           style={{
             backgroundImage: `url('${pattern}')`,
             backgroundSize: `${textureSize}px ${textureSize}px`,
@@ -77,12 +77,12 @@ export function Void({
       <div className="h-full w-full transparent"></div>
 
       <div
-        className="relative overflow-hidden h-full bg-purple-800 mask-[linear-gradient(to_left,black_35%,transparent_100%)] perspective-midrange"
+        className="relative overflow-hidden h-full bg-gradient-to-l from-[#581c87] via-[#3b0764] to-black mask-[linear-gradient(to_left,black_25%,rgba(0,0,0,0.75)_55%,transparent_100%)] perspective-midrange"
         style={{ minWidth: `${size / 2}%` }}
       >
         <div
           ref={rightDivRef}
-          className="absolute w-[200vw] h-[200vh] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-repeat origin-center"
+          className="absolute w-[200vw] h-[200vh] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-repeat origin-center opacity-65"
           style={{
             backgroundImage: `url('${pattern}')`,
             backgroundSize: `${textureSize}px ${textureSize}px`,

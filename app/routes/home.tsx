@@ -125,7 +125,7 @@ export default function Home() {
             <ReactableText3D
               fontPath="/fonts/Helvetica/Helvetica.json"
               fontSize={isMobile ? 0.8 : 1}
-              color={"yellow"}
+              color={"#ffd43b"}
 
               applyAnimationToAllCharacters={false}
               repeatTriggerCount={1}
@@ -152,11 +152,11 @@ export default function Home() {
         </div>
 
         {/* Bio */}
-        <fieldset className="rounded-lg border border-input p-4">
-          <legend className="-ml-1 px-1 text-md text-foreground">
+        <fieldset className="rounded-lg border border-blue-400/25 bg-[#040d26]/65 p-4 sm:p-5">
+          <legend className="-ml-1 px-2 text-xs font-semibold uppercase tracking-widest text-blue-300">
             About Me
           </legend>
-          <div className="text-foreground text-base sm:text-lg leading-relaxed">
+          <div className="text-white text-base sm:text-lg leading-relaxed">
             Frontend & Backend Developer and Computer Engineering student with a
             history in React, TypeScript, Music, & English Writing.
             <br />
@@ -171,7 +171,7 @@ export default function Home() {
           fontSize={1}
           className="m-auto"
           sceneClassname="-m-4"
-          color="yellow"
+          color="#ffd43b"
           animation={(g) => {
             return gsap
               .timeline()
@@ -251,7 +251,7 @@ export default function Home() {
           fontSize={1}
           className="m-auto"
           sceneClassname="-m-4"
-          color="yellow"
+          color="#ffd43b"
           applyAnimationToAllCharacters={false}
           repeatTriggerCount={1}
           masterAnimationRepeat={0}
@@ -504,7 +504,7 @@ export default function Home() {
                 developed an{" "}
                 <Link
                   to={"https://github.com/muqtada-abdulrasool/hr-admin-panel"}
-                  style={{ textDecoration: "underline", color: "yellow" }}
+                  className="text-sky-300 hover:text-[#ffd43b] underline underline-offset-4 decoration-sky-400/50 transition-colors"
                 >
                   admin panel
                 </Link>{" "}
@@ -513,7 +513,7 @@ export default function Home() {
                 <br />I also created a simple{" "}
                 <Link
                   to={"https://github.com/muqtada-abdulrasool/Bank-Application"}
-                  style={{ textDecoration: "underline", color: "yellow" }}
+                  className="text-sky-300 hover:text-[#ffd43b] underline underline-offset-4 decoration-sky-400/50 transition-colors"
                 >
                   banking application
                 </Link>{" "}
@@ -524,7 +524,7 @@ export default function Home() {
                 had won prizes and was{" "}
                 <Link
                   to={"https://itch.io/jam/wowie-jam-4/rate/1659608"}
-                  style={{ textDecoration: "underline", color: "yellow" }}
+                  className="text-sky-300 hover:text-[#ffd43b] underline underline-offset-4 decoration-sky-400/50 transition-colors"
                 >
                   top 20
                 </Link>{" "}
@@ -532,7 +532,7 @@ export default function Home() {
                 one,{" "}
                 <Link
                   to={"https://darktimestudio.itch.io/siren-in-the-snow"}
-                  style={{ textDecoration: "underline", color: "yellow" }}
+                  className="text-sky-300 hover:text-[#ffd43b] underline underline-offset-4 decoration-sky-400/50 transition-colors"
                 >
                   Siren in the Snow
                 </Link>
@@ -543,7 +543,7 @@ export default function Home() {
                   to={
                     "https://github.com/muqtada-abdulrasool/Blender-Theme-Changer"
                   }
-                  style={{ textDecoration: "underline", color: "yellow" }}
+                  className="text-sky-300 hover:text-[#ffd43b] underline underline-offset-4 decoration-sky-400/50 transition-colors"
                 >
                   Blender Addon
                 </Link>{" "}
@@ -557,7 +557,7 @@ export default function Home() {
           fontSize={1}
           className="m-auto"
           sceneClassname="-m-4"
-          color="yellow"
+          color="#ffd43b"
           characterInstablity
           characterInstabilityDurationRange={[0.05, 0.1]}
           characterInstabilityEase="sine"
@@ -571,6 +571,7 @@ export default function Home() {
         {/* Contact */}
         <div className="flex flex-row gap-md justify-center items-center w-full -mt-4 sm:-mt-xl">
           <CopyLabel>CONTACT@MUQTADA.CV</CopyLabel>
+          <CopyLabel>07708415865</CopyLabel>
         </div>
       </Container>
 
