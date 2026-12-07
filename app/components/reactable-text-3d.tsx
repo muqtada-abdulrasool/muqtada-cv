@@ -364,9 +364,9 @@ function Text3DScene({
             font={fontPath}
             size={fontSize}
             height={0.2}
-            curveSegments={isMobile ? 4 : 12}
+            curveSegments={isMobile ? 10 : 12}
             bevelEnabled
-            bevelSegments={isMobile ? 2 : 3}
+            bevelSegments={3}
             bevelThickness={0.2}
             bevelSize={0.02}
             position={[-width / 2, +yOffset, 0]}
@@ -545,7 +545,7 @@ export default function ReactableText3D({
             style={{
               fontSize: `${pixelFontSize}px`,
               letterSpacing: `${letterSpacingPx}px`,
-              transform: `scaleX(${scaleX})`,
+              transform: is3DReady ? `scaleX(${scaleX})` : undefined,
               transformOrigin: "center center",
               whiteSpace: "nowrap",
               color: is3DReady ? "transparent" : color,

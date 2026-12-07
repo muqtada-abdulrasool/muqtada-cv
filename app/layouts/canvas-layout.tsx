@@ -35,10 +35,10 @@ export default function CanvasLayout() {
           pointerEvents: "none",
         }}
         gl={{
-          antialias: !isMobile,
+          antialias: true,
           powerPreference: isMobile ? "default" : "high-performance",
         }}
-        dpr={1}
+        dpr={[1, 2]}
         frameloop="never"
       >
         <FrameLimiter fps={60} />

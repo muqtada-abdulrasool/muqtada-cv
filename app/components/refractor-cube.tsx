@@ -103,7 +103,7 @@ export default function RefractorCube({
         <RoundedBox
           args={typeof size == "number" ? [size, size, size] : size}
           radius={0.05}
-          smoothness={isMobile ? 2 : 4}
+          smoothness={4}
           onPointerOver={(e) => {
             if (!hoverable || isMobile) return;
 
@@ -129,10 +129,12 @@ export default function RefractorCube({
           <MeshTransmissionMaterial
             ref={materialRef}
             backside={!isMobile} // Renders back faces for depth inside glass (skip on mobile to halve render passes)
-            samples={isMobile ? 2 : 8} // Refraction sample quality
+            samples={isMobile ? 4 : 8} // Refraction sample quality
             resolution={
               isMobile
-                ? 128
+                ? resolution == "extreme"
+                  ? 512
+                  : 256
                 : resolution == "low"
                   ? 256
                   : resolution == "high"
