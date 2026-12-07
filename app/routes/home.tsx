@@ -82,6 +82,8 @@ export default function Home() {
     setOrbTarget(orbRef.current);
   }, []);
 
+  const isMobile = useIsMobile();
+
   return (
     <div className="flex flex-col gap-md grow items-center px-3 py-6 sm:px-6 sm:py-12 md:p-20 relative text-white w-full overflow-x-clip">
       {/* Background */}
@@ -106,7 +108,7 @@ export default function Home() {
                 charactersFollowMouse
                 FollowMouseRadius={200}
                 fontPath="/fonts/Helvetica/Helvetica-Rounded-Bold.json"
-                fontSize={1.8}
+                fontSize={isMobile ? 1.4 : 1.8}
               >
                 MUQTADA
               </ReactableText3D>
@@ -114,7 +116,7 @@ export default function Home() {
                 charactersFollowMouse
                 FollowMouseRadius={200}
                 fontPath="/fonts/Helvetica/Helvetica-Rounded-Bold.json"
-                fontSize={1.8}
+                fontSize={isMobile ? 1.4 : 1.8}
               >
                 ABDULRASOOL
               </ReactableText3D>
@@ -122,7 +124,7 @@ export default function Home() {
 
             <ReactableText3D
               fontPath="/fonts/Helvetica/Helvetica.json"
-              fontSize={1}
+              fontSize={isMobile ? 0.8 : 1}
               color={"yellow"}
 
               applyAnimationToAllCharacters={false}
@@ -333,6 +335,7 @@ export default function Home() {
                   variant: "default",
                   // className: "bg-[#DBD854]!",
                 })}
+                style={{ height: "3rem" }}
               >
                 Open Offline DRP
               </Link>
@@ -401,6 +404,7 @@ export default function Home() {
                   variant: "default",
                   // className: "bg-[#DBD854]!",
                 })}
+                style={{ height: "3rem" }}
               >
                 Open Portfolio
               </Link>
@@ -462,6 +466,7 @@ export default function Home() {
                     variant: "default",
                     className: " flex-1",
                   })}
+                  style={{ height: "3rem" }}
                 >
                   <IconBrandSpotify />
                   Listen on Spotify
@@ -475,6 +480,7 @@ export default function Home() {
                     // className: "bg-[#DBD854]!",
                     className: "flex-1",
                   })}
+                  style={{ height: "3rem" }}
                 >
                   <IconBrandYoutube />
                   Listen on YouTube
