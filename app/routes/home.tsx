@@ -335,7 +335,7 @@ export default function Home() {
                   variant: "default",
                   // className: "bg-[#DBD854]!",
                 })}
-                style={{ height: "3rem" }}
+                style={{ height: "2.5rem" }}
               >
                 Open Offline DRP
               </Link>
@@ -404,7 +404,7 @@ export default function Home() {
                   variant: "default",
                   // className: "bg-[#DBD854]!",
                 })}
-                style={{ height: "3rem" }}
+                style={{ height: "2.5rem" }}
               >
                 Open Portfolio
               </Link>
@@ -466,7 +466,7 @@ export default function Home() {
                     variant: "default",
                     className: " flex-1",
                   })}
-                  style={{ height: "3rem" }}
+                  style={{ minHeight: "2.5rem" }}
                 >
                   <IconBrandSpotify />
                   Listen on Spotify
@@ -480,7 +480,7 @@ export default function Home() {
                     // className: "bg-[#DBD854]!",
                     className: "flex-1",
                   })}
-                  style={{ height: "3rem" }}
+                  style={{ minHeight: "2.5rem" }}
                 >
                   <IconBrandYoutube />
                   Listen on YouTube
@@ -569,7 +569,7 @@ export default function Home() {
         </Seperator3D>
 
         {/* Contact */}
-        <div className="flex flex-row gap-md justify-center items-center w-full -mt-4 sm:-mt-xl">
+        <div className="flex flex-row gap-md justify-center flex-wrap items-center w-full -mt-4 sm:-mt-xl">
           <CopyLabel>CONTACT@MUQTADA.CV</CopyLabel>
           <CopyLabel>07708415865</CopyLabel>
         </div>
