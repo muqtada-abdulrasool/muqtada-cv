@@ -1,7 +1,9 @@
-import { Image, View } from "@react-three/drei";
+import { Image } from "@react-three/drei";
 import React, { isValidElement, useMemo } from "react";
 import { renderToString } from "react-dom/server";
+import LazyView from "./lazy-view";
 import RefractorCube from "./refractor-cube";
+import { useIsMobile } from "~/hooks/use-mobile";
 
 interface IconImageProps extends Omit<
   React.ComponentProps<typeof Image>,
@@ -72,25 +74,40 @@ export default function RefractorSkill({
   scale = 1.1,
   children,
 }: RefractorSkillProps) {
+  const isMobile = useIsMobile();
+  const mobileFactor = isMobile ? 0.68 : 1;
+  const viewSize = Math.round(128 * Math.pow(scale, 1.2) * mobileFactor);
+  const labelFontSize = Math.round(22 * Math.pow(scale, 1.2) * (isMobile ? 0.72 : 1));
+
   return (
-    <div className="flex flex-col gap-md items-center w-full">
-      <View
+    <div className="flex flex-col gap-2 sm:gap-md items-center w-full min-w-0">
+      <LazyView
         style={{
-          width: 128 * Math.pow(scale, 1.2),
-          height: 128 * Math.pow(scale, 1.2),
+          width: viewSize,
+          height: viewSize,
         }}
+        fallback={
+          <div className="w-full h-full flex items-center justify-center opacity-50">
+            {icon && isValidElement(icon)
+              ? React.cloneElement(
+                  icon as React.ReactElement<{ className?: string }>,
+                  { className: "size-10 text-white/70" },
+                )
+              : null}
+          </div>
+        }
       >
         <RefractorCube size={3 * Math.pow(scale, 0.1)}>
           {icon && isValidElement(icon) && (
             <IconImage icon={icon} color={color} />
           )}
         </RefractorCube>
-      </View>
+      </LazyView>
 
       {children && (
         <div
-          className="text-foreground text-center font-bold"
-          style={{ fontSize: 22 * Math.pow(scale, 1.2) }}
+          className="text-foreground text-center font-bold leading-tight wrap-break-word"
+          style={{ fontSize: labelFontSize }}
         >
           {children}
         </div>

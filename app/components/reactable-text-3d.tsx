@@ -2,6 +2,7 @@ import { OrthographicCamera, Text3D, useFont, View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -12,6 +13,7 @@ import {
 } from "react";
 import { Group, MathUtils, Vector3 } from "three";
 import { DEG2RAD } from "three/src/math/MathUtils.js";
+import { useIsCoarsePointer, useIsMobile } from "~/hooks/use-mobile";
 import { getRandomInt } from "~/utilities/RandomRange";
 
 export interface ReactableText3DProps {
@@ -77,6 +79,7 @@ interface Text3DSceneProps {
   repeatTriggerCount: number;
   applyAnimationToAllCharacters: boolean;
   masterAnimationRepeat: number;
+  isMobile: boolean;
 }
 
 function Text3DScene({
@@ -99,6 +102,7 @@ function Text3DScene({
   repeatTriggerCount,
   applyAnimationToAllCharacters,
   masterAnimationRepeat,
+  isMobile,
 }: Text3DSceneProps) {
   const font = useFont(fontPath);
   const groupRefs = useRef<(Group | null)[]>([]);
@@ -178,7 +182,7 @@ function Text3DScene({
   // whichever per-character timeline is driving them (idle jitter and/or a
   // custom animation) keeps playing.
   useFrame((state, delta) => {
-    if (!containerRef.current) return;
+    if (!charactersFollowMouse || !containerRef.current) return;
 
     // Live bounding rect accurately tracks screen offset during browser zoom / scroll.
     const rect = containerRef.current.getBoundingClientRect();
@@ -190,27 +194,25 @@ function Text3DScene({
       let targetRotY = 0;
       let targetRotX = 0;
 
-      if (charactersFollowMouse) {
-        group.getWorldPosition(tempVec);
-        tempVec.project(state.camera);
+      group.getWorldPosition(tempVec);
+      tempVec.project(state.camera);
 
-        const letterScreenX = rect.left + ((tempVec.x + 1) * rect.width) / 2;
-        const letterScreenY = rect.top + ((-tempVec.y + 1) * rect.height) / 2;
+      const letterScreenX = rect.left + ((tempVec.x + 1) * rect.width) / 2;
+      const letterScreenY = rect.top + ((-tempVec.y + 1) * rect.height) / 2;
 
-        const dx = globalMouse.current.x - letterScreenX;
-        const dy = globalMouse.current.y - letterScreenY;
-        const distance = Math.hypot(dx, dy);
+      const dx = globalMouse.current.x - letterScreenX;
+      const dy = globalMouse.current.y - letterScreenY;
+      const distance = Math.hypot(dx, dy);
 
-        if (distance < FollowMouseRadius) {
-          const factor = 1 - distance / FollowMouseRadius;
-          targetRotY = Math.atan2(dx, 150) * factor * 4;
-          targetRotX = Math.atan2(dy, 150) * factor * 4;
-          isHovered = true;
-        } else {
-          targetRotY = 0;
-          targetRotX = 0;
-          isHovered = true;
-        }
+      if (distance < FollowMouseRadius) {
+        const factor = 1 - distance / FollowMouseRadius;
+        targetRotY = Math.atan2(dx, 150) * factor * 4;
+        targetRotX = Math.atan2(dy, 150) * factor * 4;
+        isHovered = true;
+      } else {
+        targetRotY = 0;
+        targetRotX = 0;
+        isHovered = true;
       }
 
       const instabilityTl = instabilityTimelineRefs.current[index];
@@ -362,7 +364,9 @@ function Text3DScene({
             font={fontPath}
             size={fontSize}
             height={0.2}
+            curveSegments={isMobile ? 4 : 12}
             bevelEnabled
+            bevelSegments={isMobile ? 2 : 3}
             bevelThickness={0.2}
             bevelSize={0.02}
             position={[-width / 2, +yOffset, 0]}
@@ -405,9 +409,71 @@ export default function ReactableText3D({
 }: ReactableText3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+  const isMobile = useIsMobile();
+  const isCoarsePointer = useIsCoarsePointer();
 
-  const pixelFontSize = fontSize * cameraZoom;
-  const letterSpacingPx = letterSpacing * cameraZoom;
+  // Track available parent/viewport width so 3D text never overflows narrow screens.
+  const [maxWidth, setMaxWidth] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    return Math.max(window.innerWidth - 48, 200);
+  });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const updateMaxWidth = () => {
+      const parent = el.parentElement;
+      const viewportBound = Math.max(window.innerWidth - 48, 200);
+      if (parent) {
+        const style = window.getComputedStyle(parent);
+        const padX =
+          (parseFloat(style.paddingLeft) || 0) +
+          (parseFloat(style.paddingRight) || 0);
+        const parentInner = parent.clientWidth - padX;
+        if (parentInner > 0) {
+          setMaxWidth(Math.min(parentInner, viewportBound));
+          return;
+        }
+      }
+      setMaxWidth(viewportBound);
+    };
+
+    updateMaxWidth();
+
+    const ro = new ResizeObserver(updateMaxWidth);
+    if (el.parentElement) ro.observe(el.parentElement);
+    window.addEventListener("resize", updateMaxWidth);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateMaxWidth);
+    };
+  }, []);
+
+  // Lazy-mount the 3D View when near viewport; unmount offscreen on mobile to save GPU memory.
+  const [isVisible, setIsVisible] = useState(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          if (!isMobile) observer.disconnect();
+        } else if (isMobile) {
+          setIsVisible(false);
+        }
+      },
+      { rootMargin: isMobile ? "180px 0px" : "350px 0px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile]);
 
   // The exact box, in scene units, as reported by Text3DScene from real
   // font metrics. Null until the font has loaded and the first
@@ -418,22 +484,31 @@ export default function ReactableText3D({
     [],
   );
 
+  // Dynamically scale cameraZoom down if the unscaled 3D text would exceed maxWidth.
+  const estimatedSceneWidth =
+    (fontSize * 0.72 + letterSpacing) * Math.max(children.length, 1);
+  const refSceneWidth = measured ? measured.width : estimatedSceneWidth;
+  const effectiveCameraZoom =
+    maxWidth && refSceneWidth > 0
+      ? Math.min(cameraZoom, maxWidth / refSceneWidth)
+      : cameraZoom;
+
+  const pixelFontSize = fontSize * effectiveCameraZoom;
+  const letterSpacingPx = letterSpacing * effectiveCameraZoom;
+
   const [scaleX, setScaleX] = useState(1);
 
-  // This container's width/height is the ONLY thing that determines both
-  // (a) the pixel box the 3D View renders into, and (b) the target size
-  // the invisible DOM overlay is stretched to match. Previously those two
-  // were computed by different, independently-drifting paths (a
-  // char-count estimate for one, a CSS-transformed element's *unscaled*
-  // layout box for the other), which is what produced inconsistent
-  // cropping/misalignment. Using one authoritative number for both fixes
-  // that at the source.
   const boxWidthPx = measured
-    ? measured.width * cameraZoom
-    : (pixelFontSize + letterSpacingPx) * Math.max(children.length, 1); // pre-measurement estimate only
+    ? measured.width * effectiveCameraZoom
+    : Math.min(
+        estimatedSceneWidth * effectiveCameraZoom,
+        maxWidth ?? estimatedSceneWidth * effectiveCameraZoom,
+      );
   const boxHeightPx = measured
-    ? measured.height * cameraZoom
+    ? measured.height * effectiveCameraZoom
     : pixelFontSize * 1.2;
+
+  const is3DReady = isVisible && measured !== null;
 
   useLayoutEffect(() => {
     if (!textRef.current || !selectableText) return;
@@ -449,18 +524,20 @@ export default function ReactableText3D({
     children,
     letterSpacing,
     fontSize,
-    cameraZoom,
+    effectiveCameraZoom,
     boxWidthPx,
     selectableText,
   ]);
 
+  const allowFollowMouse = charactersFollowMouse && !isCoarsePointer && !isMobile;
+
   return (
     <div
       ref={containerRef}
-      className={`relative flex items-center justify-center ${className}`}
+      className={`relative flex items-center justify-center max-w-full shrink-0 ${className}`}
       style={{ width: boxWidthPx, height: boxHeightPx }}
     >
-      {/* DOM overlay: invisible, selectable text stretched to exactly match the 3D glyphs below. */}
+      {/* DOM overlay: visible crisp fallback while 3D font loads, then transparent selectable overlay once 3D is ready. */}
       {selectableText && (
         <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-auto">
           <span
@@ -471,8 +548,9 @@ export default function ReactableText3D({
               transform: `scaleX(${scaleX})`,
               transformOrigin: "center center",
               whiteSpace: "nowrap",
+              color: is3DReady ? "transparent" : color,
             }}
-            className="inline-block text-transparent select-text cursor-text font-bold"
+            className="inline-block select-text cursor-text font-bold leading-none"
           >
             {children}
           </span>
@@ -480,34 +558,41 @@ export default function ReactableText3D({
       )}
 
       {/* Embedded 3D view - fills the same box the overlay above is matched to. */}
-      <View className={`absolute inset-0 ${sceneClassname}`}>
-        <Text3DScene
-          text={children}
-          letterSpacing={letterSpacing}
-          fontPath={fontPath}
-          fontSize={fontSize}
-          color={color}
-          charactersFollowMouse={charactersFollowMouse}
-          FollowMouseRadius={FollowMouseRadius}
-          characterInstablity={characterInstablity}
-          characterInstabilityXRange={characterInstabilityXRange}
-          characterInstabilityYRange={characterInstabilityYRange}
-          characterInstabilityZRange={characterInstabilityZRange}
-          characterInstabilityDurationRange={characterInstabilityDurationRange}
-          characterInstabilityEase={characterInstabilityEase}
-          onMeasured={handleMeasured}
-          containerRef={containerRef}
-          animation={animation}
-          repeatTriggerCount={repeatTriggerCount}
-          applyAnimationToAllCharacters={applyAnimationToAllCharacters}
-          masterAnimationRepeat={masterAnimationRepeat}
-        />
-        <OrthographicCamera
-          makeDefault
-          position={[0, 0, 10]}
-          zoom={cameraZoom}
-        />
-      </View>
+      {isVisible && (
+        <View className={`absolute inset-0 ${sceneClassname}`}>
+          <Suspense fallback={null}>
+            <Text3DScene
+              text={children}
+              letterSpacing={letterSpacing}
+              fontPath={fontPath}
+              fontSize={fontSize}
+              color={color}
+              charactersFollowMouse={allowFollowMouse}
+              FollowMouseRadius={FollowMouseRadius}
+              characterInstablity={characterInstablity}
+              characterInstabilityXRange={characterInstabilityXRange}
+              characterInstabilityYRange={characterInstabilityYRange}
+              characterInstabilityZRange={characterInstabilityZRange}
+              characterInstabilityDurationRange={
+                characterInstabilityDurationRange
+              }
+              characterInstabilityEase={characterInstabilityEase}
+              onMeasured={handleMeasured}
+              containerRef={containerRef}
+              animation={animation}
+              repeatTriggerCount={repeatTriggerCount}
+              applyAnimationToAllCharacters={applyAnimationToAllCharacters}
+              masterAnimationRepeat={masterAnimationRepeat}
+              isMobile={isMobile}
+            />
+            <OrthographicCamera
+              makeDefault
+              position={[0, 0, 10]}
+              zoom={effectiveCameraZoom}
+            />
+          </Suspense>
+        </View>
+      )}
     </div>
   );
 }

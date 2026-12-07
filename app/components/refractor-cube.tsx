@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Color, type Group } from "three";
 import { getRandomInt } from "~/utilities/RandomRange";
 import gsap from "gsap";
-import { useNavigate } from "react-router";
+import { useIsMobile } from "~/hooks/use-mobile";
 
 interface RefractorCubeProps {
   children?: React.ReactNode;
@@ -55,9 +55,8 @@ export default function RefractorCube({
   );
 
   const [hovered, setHovered] = useState(false);
-  useCursor(hovered && hoverable);
-
-  const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  useCursor(hovered && hoverable && !isMobile);
 
   // Spinning animations
   useEffect(() => {
@@ -72,7 +71,11 @@ export default function RefractorCube({
         (getRandomInt(400, 800) * 0.1) / (hovered ? spinSpeed * 2 : spinSpeed),
       ease: "none",
     });
-  }, [hovered]);
+
+    return () => {
+      timeline.kill();
+    };
+  }, [hovered, spin, spinSpeed]);
 
   // Hover animations
   useEffect(() => {
@@ -100,9 +103,9 @@ export default function RefractorCube({
         <RoundedBox
           args={typeof size == "number" ? [size, size, size] : size}
           radius={0.05}
-          smoothness={4}
+          smoothness={isMobile ? 2 : 4}
           onPointerOver={(e) => {
-            if (!hoverable) return;
+            if (!hoverable || isMobile) return;
 
             e.stopPropagation();
             setHovered(true);
@@ -125,10 +128,16 @@ export default function RefractorCube({
 
           <MeshTransmissionMaterial
             ref={materialRef}
-            backside={true} // Renders back faces for depth inside glass
-            samples={8} // Refraction sample quality
+            backside={!isMobile} // Renders back faces for depth inside glass (skip on mobile to halve render passes)
+            samples={isMobile ? 2 : 8} // Refraction sample quality
             resolution={
-              resolution == "low" ? 256 : resolution == "high" ? 512 : 1024
+              isMobile
+                ? 128
+                : resolution == "low"
+                  ? 256
+                  : resolution == "high"
+                    ? 512
+                    : 1024
             } // Buffer resolution
             transmission={0.95} // Overall transparency
             roughness={0} // Frosted/smooth glass slider

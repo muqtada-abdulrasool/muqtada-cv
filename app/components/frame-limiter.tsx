@@ -11,6 +11,7 @@ export function FrameLimiter({ fps = 60 }: { fps?: number }) {
 
     const loop = (time: number) => {
       frameId = requestAnimationFrame(loop);
+      if (document.hidden) return;
       const delta = time - lastTime;
 
       if (delta >= interval) {

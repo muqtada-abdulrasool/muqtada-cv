@@ -6,11 +6,10 @@ import {
   Image,
   Text3D,
   useAnimations,
-  useFBX,
-  useFont,
   useGLTF,
-  View,
 } from "@react-three/drei";
+import LazyView from "~/components/lazy-view";
+import { useIsMobile } from "~/hooks/use-mobile";
 import RefractorCube from "~/components/refractor-cube";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setOrbTarget } from "~/contexts/orb-context";
@@ -84,7 +83,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-md grow items-center p-20 relative text-white">
+    <div className="flex flex-col gap-md grow items-center px-3 py-6 sm:px-6 sm:py-12 md:p-20 relative text-white w-full overflow-x-clip">
       {/* Background */}
       <Void
         pattern="/patterns/grid-me.png"
@@ -96,13 +95,13 @@ export default function Home() {
 
       <Container>
         {/* Header with PFP, Title, and Job Title */}
-        <div className="flex flex-row gap-10 items-center justify-center p-md">
+        <div className="flex flex-row gap-4 sm:gap-10 items-center justify-center p-2 sm:p-md w-full">
           {/* <Avatar className="size-60" ref={orbRef}>
             <AvatarImage src="/Muqtada.jpg" />
           </Avatar> */}
 
-          <div className="flex flex-col gap-xs items-center justify-center h-full">
-            <div className="flex flex-col gap-sm items-center">
+          <div className="flex flex-col gap-xs items-center justify-center h-full w-full">
+            <div className="flex flex-col gap-sm items-center w-full">
               <ReactableText3D
                 charactersFollowMouse
                 FollowMouseRadius={200}
@@ -155,7 +154,7 @@ export default function Home() {
           <legend className="-ml-1 px-1 text-md text-foreground">
             About Me
           </legend>
-          <div className="text-foreground text-lg">
+          <div className="text-foreground text-base sm:text-lg leading-relaxed">
             Frontend & Backend Developer and Computer Engineering student with a
             history in React, TypeScript, Music, & English Writing.
             <br />
@@ -198,7 +197,7 @@ export default function Home() {
         </Seperator3D>
 
         {/* Skills */}
-        <div className="grid grid-cols-2 gap-md">
+        <div className="grid grid-cols-2 gap-sm sm:gap-md">
           <RefractorSkill icon={<IconBallpen />} color="white" scale={1.5}>
             Frontend
           </RefractorSkill>
@@ -208,7 +207,7 @@ export default function Home() {
           </RefractorSkill>
         </div>
 
-        <div className="grid grid-cols-3 gap-md">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-sm sm:gap-md">
           <RefractorSkill icon={<IconBrandThreejs />} color="white">
             THREE.js
           </RefractorSkill>
@@ -273,11 +272,11 @@ export default function Home() {
         </Seperator3D>
 
         {/* Projects */}
-        <div className="flex flex-col gap-xl w-full">
+        <div className="flex flex-col gap-lg sm:gap-xl w-full">
           {/* DRP */}
-          <div className="flex flex-row gap-md size-full">
+          <div className="flex flex-col md:flex-row gap-md w-full">
             <DRP />
-            <div className="w-1/2 flex flex-col gap-sm">
+            <div className="w-full md:w-1/2 flex flex-col gap-sm">
               <div className="text-2xl font-bold">
                 Digital Recruitment Platform
               </div>
@@ -349,13 +348,11 @@ export default function Home() {
               </Link> */}
             </div>
           </div>
-
           <Separator />
-
           {/* Portfolio Website */}
-          <div className="flex flex-row gap-md size-full">
+          <div className="flex flex-col md:flex-row gap-md w-full">
             <MuqtadaCV />
-            <div className="w-1/2 flex flex-col gap-sm">
+            <div className="w-full md:w-1/2 flex flex-col gap-sm">
               <div className="text-2xl font-bold">Portfolio Website</div>
               <Separator />
               <div>
@@ -412,10 +409,30 @@ export default function Home() {
 
           <Separator />
 
+          {/* HR Roadmapper Panel */}
+          {/* <div className="flex flex-col md:flex-row gap-md w-full">
+            <MuqtadaCV />
+            <div className="w-full md:w-1/2 flex flex-col gap-sm">
+              <div className="text-2xl font-bold">HR Roadmapper</div>
+              <Separator />
+              <div>Description</div>
+
+              <Link
+                to="https://hr.muqtada.cv"
+                target="_blank"
+                className={buttonVariants({
+                  variant: "default",
+                })}
+              >
+                Open HR Roadmapper
+              </Link>
+            </div>
+          </div> */}
+          <Separator />
           {/* Heart. Lungs. Liver. Nerves. */}
-          <div className="flex flex-row gap-md size-full">
+          <div className="flex flex-col md:flex-row gap-md w-full">
             <HeartLungsLiverNerves />
-            <div className="w-1/2 flex flex-col gap-sm">
+            <div className="w-full md:w-1/2 flex flex-col gap-sm">
               <div className="text-2xl font-bold">
                 Heart. Lungs. Liver. Nerves.
               </div>
@@ -437,7 +454,7 @@ export default function Home() {
                 <br />
                 <br />
               </div>
-              <div className="flex flex-row gap-md flex-1">
+              <div className="flex flex-col sm:flex-row gap-sm sm:gap-md flex-1">
                 <Link
                   to="https://open.spotify.com/track/31PMtjcs0cM1AQMBGLjmgO"
                   target="_blank"
@@ -465,13 +482,11 @@ export default function Home() {
               </div>
             </div>
           </div>
-
           <Separator />
-
           {/* ...And More! */}
-          <div className="flex flex-row gap-md size-full">
+          <div className="flex flex-col md:flex-row gap-md w-full">
             <Gears />
-            <div className="w-1/2 flex flex-col gap-sm">
+            <div className="w-full md:w-1/2 flex flex-col gap-sm">
               <div className="text-2xl font-bold">...And More!</div>
               <Separator />
               <div>
@@ -548,14 +563,14 @@ export default function Home() {
         </Seperator3D>
 
         {/* Contact */}
-        <div className="flex flex-row gap-md justify-center items-center w-full -mt-xl">
+        <div className="flex flex-row gap-md justify-center items-center w-full -mt-4 sm:-mt-xl">
           <CopyLabel>CONTACT@MUQTADA.CV</CopyLabel>
         </div>
       </Container>
 
       {/* Links */}
-      <div className="flex flex-row gap-md justify-center items-center">
-        <View className="size-28">
+      <div className="flex flex-row flex-wrap gap-3 sm:gap-md justify-center items-center w-full max-w-220">
+        <LazyView className="size-20 sm:size-28">
           <RefractorCube
             hoverable
             to="https://www.linkedin.com/in/muqtada-abdulrasool/"
@@ -563,15 +578,15 @@ export default function Home() {
           >
             <IconImage icon={<IconBrandLinkedin />} scale={1} />
           </RefractorCube>
-        </View>
+        </LazyView>
 
-        <View className="size-28">
+        <LazyView className="size-20 sm:size-28">
           <RefractorCube hoverable hoverColor="lime" to="/cv.pdf" size={3}>
             <IconImage icon={<IconFileCv />} scale={1} />
           </RefractorCube>
-        </View>
+        </LazyView>
 
-        <View className="size-28">
+        <LazyView className="size-20 sm:size-28">
           <RefractorCube
             hoverable
             hoverColor="violet"
@@ -580,9 +595,9 @@ export default function Home() {
           >
             <IconImage icon={<IconBrandGithub />} scale={1} />
           </RefractorCube>
-        </View>
+        </LazyView>
 
-        <View className="size-28">
+        <LazyView className="size-20 sm:size-28">
           <RefractorCube
             hoverable
             hoverColor="red"
@@ -591,10 +606,10 @@ export default function Home() {
           >
             <IconImage icon={<IconBrandYoutube />} scale={1} />
           </RefractorCube>
-        </View>
+        </LazyView>
       </div>
 
-      <div className="flex justify-center mt-xl">
+      <div className="flex justify-center mt-6 sm:mt-xl w-full px-2">
         {/* ©2026 MUQTADA ABDULRASOOL — A Webflow Product. All rights reserved. */}
 
         <ReactableText3D
@@ -615,10 +630,9 @@ export default function Home() {
   );
 }
 
-useFont.preload("/fonts/tilges.json");
-
 export function DRP() {
   const [textRef, setTextRef] = useState<Group | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (!textRef) return;
@@ -650,18 +664,25 @@ export function DRP() {
         },
         0,
       );
+
+    return () => {
+      DRPTL.kill();
+    };
   }, [textRef]);
 
+  const curveSegments = isMobile ? 8 : 32;
+  const bevelSegments = isMobile ? 3 : 8;
+
   return (
-    <div className="flex justify-center items-center w-1/2 h-60 aspect-square sticky top-0">
-      <View className="w-64 h-64 scale-140">
+    <div className="flex justify-center items-center w-full md:w-1/2 h-52 sm:h-60 md:sticky md:top-0">
+      <LazyView className="w-52 h-52 sm:w-64 sm:h-64 md:scale-140">
         <Center ref={setTextRef}>
           <ambientLight intensity={1.8} position={[0, 2, 1]} />
           <directionalLight
-            castShadow
+            castShadow={!isMobile}
             position={[-5, 8, 5]}
             intensity={2.5}
-            shadow-mapSize={[1024, 1024]}
+            shadow-mapSize={[512, 512]}
           />
 
           <Text3D
@@ -669,9 +690,9 @@ export function DRP() {
             size={1.5}
             position={[0, 0, 0]}
             font="/fonts/tilges.json"
-            curveSegments={32}
+            curveSegments={curveSegments}
             bevelEnabled
-            bevelSegments={8}
+            bevelSegments={bevelSegments}
             bevelSize={0.05}
             bevelThickness={0.05}
           >
@@ -684,9 +705,9 @@ export function DRP() {
             size={1.5}
             position={[1.8, 0, 0]}
             font="/fonts/tilges.json"
-            curveSegments={32}
+            curveSegments={curveSegments}
             bevelEnabled
-            bevelSegments={8}
+            bevelSegments={bevelSegments}
             bevelSize={0.05}
             bevelThickness={0.05}
           >
@@ -699,9 +720,9 @@ export function DRP() {
             size={1.5}
             position={[3.6, 0, 0]}
             font="/fonts/tilges.json"
-            curveSegments={32}
+            curveSegments={curveSegments}
             bevelEnabled
-            bevelSegments={8}
+            bevelSegments={bevelSegments}
             bevelSize={0.05}
             bevelThickness={0.05}
           >
@@ -709,22 +730,22 @@ export function DRP() {
             <meshStandardMaterial color={"#ff6fa1"} />
           </Text3D>
         </Center>
-      </View>
+      </LazyView>
     </div>
   );
 }
 
 export function MuqtadaCV() {
   return (
-    <div className="flex justify-center items-center w-1/2 h-60 aspect-square sticky top-0">
-      <View className="w-64 h-64 scale-140">
+    <div className="flex justify-center items-center w-full md:w-1/2 h-52 sm:h-60 md:sticky md:top-0">
+      <LazyView className="w-52 h-52 sm:w-64 sm:h-64 md:scale-140">
         <RefractorCube
           resolution="extreme"
           // color="purple"
           lightIntensity={1}
         />
         <RefractorCube resolution="high" size={1} />
-      </View>
+      </LazyView>
     </div>
   );
 }
@@ -744,11 +765,15 @@ export function HeartLungsLiverNerves() {
       },
       0,
     );
+
+    return () => {
+      DRPTL.kill();
+    };
   }, [ref]);
 
   return (
-    <div className="flex justify-center items-center w-1/2 h-60 aspect-square sticky top-0">
-      <View className="w-64 h-64 scale-140">
+    <div className="flex justify-center items-center w-full md:w-1/2 h-52 sm:h-60 md:sticky md:top-0">
+      <LazyView className="w-52 h-52 sm:w-64 sm:h-64 md:scale-140">
         <group ref={setRef}>
           <RefractorCube
             resolution="extreme"
@@ -763,15 +788,15 @@ export function HeartLungsLiverNerves() {
             <Image url="/icons/hlln.png" scale={2.5} side={DoubleSide} />
           </RefractorCube>
         </group>
-      </View>
+      </LazyView>
     </div>
   );
 }
 
 export function Gears() {
   return (
-    <div className="flex justify-center items-center w-1/2 h-60 aspect-square sticky top-0">
-      <View className="w-64 h-64 scale-140">
+    <div className="flex justify-center items-center w-full md:w-1/2 h-52 sm:h-60 md:sticky md:top-0">
+      <LazyView className="w-52 h-52 sm:w-64 sm:h-64 md:scale-140">
         <Environment files={"/hdr/studio.hdr"} environmentIntensity={0.5} />
 
         {/* Key Light (Front-Right) - Shape & Shadow Definition */}
@@ -789,12 +814,11 @@ export function Gears() {
         <Center>
           <Model />
         </Center>
-      </View>
+      </LazyView>
     </div>
   );
 }
 
-useGLTF.preload("/models/cube-gears.glb");
 function Model() {
   const { scene, animations } = useGLTF("/models/cube-gears.glb");
   const { actions, names } = useAnimations(animations, scene);

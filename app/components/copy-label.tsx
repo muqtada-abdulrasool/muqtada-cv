@@ -23,21 +23,22 @@ export default function CopyLabel({
   };
 
   return (
-    <div className={`flex flex-row gap-0 h-10 ${className}`}>
+    <div className={`flex flex-row gap-0 h-10 max-w-full ${className ?? ""}`}>
       <div
         className={cn(
           buttonVariants({ variant: "default" }),
-          "rounded-se-none rounded-ee-none text-lg font-bold h-full flex-1 select-text cursor-text hover:bg-primary",
+          "rounded-se-none rounded-ee-none text-sm sm:text-lg font-bold h-full flex-1 select-text cursor-text hover:bg-primary truncate",
         )}
       >
         {children}
       </div>
-      <div className="flex flex-row border-top-start-radius-md">
+      <div className="flex flex-row border-top-start-radius-md shrink-0">
         <Button
           variant={"outline"}
           className={"rounded-es-none rounded-ss-none h-full"}
           onClick={() => CopyValue(children)}
           style={{ pointerEvents: copied ? "none" : undefined }}
+          aria-label="Copy email address"
         >
           {copied ? <IconCheck /> : <IconClipboard />}
         </Button>

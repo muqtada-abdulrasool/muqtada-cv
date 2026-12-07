@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
+import { useIsMobile } from "~/hooks/use-mobile";
 
 interface VoidProps {
   pattern: string;
@@ -18,9 +19,10 @@ export function Void({
 }: VoidProps) {
   const leftDivRef = useRef<HTMLDivElement>(null);
   const rightDivRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
-    if (!leftDivRef.current || !rightDivRef.current) return;
+    if (isMobile || !leftDivRef.current || !rightDivRef.current) return;
 
     const leftLoop = gsap.to(leftDivRef.current, {
       backgroundPositionX: `-${textureSize}`,
@@ -40,7 +42,20 @@ export function Void({
       leftLoop.kill();
       rightLoop.kill();
     };
-  }, []);
+  }, [isMobile, speed, textureSize]);
+
+  // Lightweight static PS2-inspired ambient gradient on mobile to avoid per-frame 200vw repaints.
+  if (isMobile) {
+    return (
+      <div
+        className="fixed inset-0 w-full h-full z-back-max pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at top, #3b0764 0%, #090314 55%, #000000 100%)",
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-row w-full h-full bg-black fixed inset-0 z-back-max">
@@ -62,7 +77,7 @@ export function Void({
       <div className="h-full w-full transparent"></div>
 
       <div
-        className="relative overflow-hidden h-full  bg-purple-800 mask-[linear-gradient(to_left,black_35%,transparent_100%)] perspective-midrange"
+        className="relative overflow-hidden h-full bg-purple-800 mask-[linear-gradient(to_left,black_35%,transparent_100%)] perspective-midrange"
         style={{ minWidth: `${size / 2}%` }}
       >
         <div

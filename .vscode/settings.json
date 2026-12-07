@@ -53,5 +53,6 @@
     "assets/": true,
     "components.json": true
   },
-  "hidefiles.selectedProfile": "Default"
+  "hidefiles.selectedProfile": "Default",
+  "vscord.enable": false
 }
